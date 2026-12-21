@@ -1,0 +1,252 @@
+---
+const videoUrl = '/assets/video/safesphere-video.mp4';
+const captionUrl = '/assets/video/safesphere-video-en.vtt';
+---
+
+<button
+  type="button"
+  class="video-trigger"
+  aria-label="Play SafeSphere overview video"
+  data-video-open
+>
+  <span class="play-badge" aria-hidden="true">
+    <svg class="play-icon" viewBox="0 0 24 24" fill="currentColor">
+      <polygon points="7,4 21,12 7,20"></polygon>
+    </svg>
+  </span>
+</button>
+
+<dialog
+  class="video-dialog"
+  aria-label="SafeSphere overview video"
+  data-video-modal
+>
+  <div class="dialog-body" data-dialog-backdrop>
+    <video
+      src={videoUrl}
+      preload="none"
+      controls
+      playsinline
+      class="video-element"
+      data-video-player
+    >
+      <track
+        label="English"
+        kind="subtitles"
+        srclang="en"
+        src={captionUrl}
+        default
+      />
+      <p>
+        Your browser does not support HTML5 video. Here is a{' '}
+        <a href={videoUrl} target="_blank" rel="noopener noreferrer">link to the video</a>{' '}
+        instead.
+      </p>
+    </video>
+
+    <button
+      type="button"
+      class="close-video"
+      aria-label="Close video"
+      data-video-close
+    >
+      <span class="close-icon" aria-hidden="true"></span>
+    </button>
+  </div>
+</dialog>
+
+<script>
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-video-open]');
+  const dialog = document.querySelector<HTMLDialogElement>('[data-video-modal]');
+  const backdrop = dialog?.querySelector<HTMLElement>('[data-dialog-backdrop]');
+  const closeBtn = dialog?.querySelector<HTMLButtonElement>('[data-video-close]');
+  const player = dialog?.querySelector<HTMLVideoElement>('[data-video-player]');
+
+  function openVideo() {
+    if (!dialog || !player) return;
+    if (!dialog.open) {
+      dialog.showModal();
+    }
+    document.body.style.overflow = 'hidden';
+    closeBtn?.focus();
+    player.play().catch(() => {
+      // Autoplay blocked when opened without a user gesture (e.g. direct #video URL)
+    });
+  }
+
+  function closeVideo() {
+    if (!dialog || !dialog.open) return;
+    dialog.close();
+  }
+
+  dialog?.addEventListener('close', () => {
+    if (player) {
+      player.pause();
+      player.currentTime = 0;
+    }
+    document.body.style.overflow = '';
+    if (window.location.hash === '#video') {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    openBtn?.focus();
+  });
+
+  openBtn?.addEventListener('click', openVideo);
+  closeBtn?.addEventListener('click', closeVideo);
+
+  backdrop?.addEventListener('click', (e) => {
+    if (e.target === backdrop) {
+      closeVideo();
+    }
+  });
+
+  if (window.location.hash === '#video') {
+    openVideo();
+  }
+
+  window.addEventListener('hashchange', () => {
+    if (window.location.hash === '#video') {
+      openVideo();
+    }
+  });
+</script>
+
+<style>
+  .video-trigger {
+    width: 60vw;
+    height: 60vw;
+    max-width: 380px;
+    max-height: 380px;
+    border-radius: 50%;
+    border: 10px solid #e9e9e9;
+    margin: 0 auto;
+    padding: 0;
+    background-color: transparent;
+    background-image: url("/assets/illustration-video.webp");
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color 0.3s ease;
+  }
+
+  .video-trigger:hover {
+    border-color: var(--color-accent);
+  }
+
+  .video-trigger:hover .play-badge {
+    opacity: 1;
+  }
+
+  @media (min-width: 1024px) {
+    .video-trigger {
+      width: 30vw;
+      height: 30vw;
+      max-width: 420px;
+      max-height: 420px;
+    }
+  }
+
+  .play-badge {
+    width: 18%;
+    height: 18%;
+    border-radius: 50%;
+    background-color: var(--color-accent);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.5;
+    transition: opacity 0.3s ease;
+  }
+
+  .play-icon {
+    width: 46%;
+    height: 46%;
+    transform: translateX(4%);
+  }
+
+  .video-dialog {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background-color: #000;
+    color: #fff;
+    z-index: 1000;
+  }
+
+  .video-dialog::backdrop {
+    background-color: #000;
+  }
+
+  .dialog-body {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .video-element {
+    width: 90%;
+    max-width: 1120px;
+    max-height: 85vh;
+  }
+
+  .video-dialog a {
+    color: var(--color-accent);
+  }
+
+  .close-video {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: 40px;
+    height: 40px;
+    background: transparent;
+    border: 0;
+    padding: 4px;
+    cursor: pointer;
+    transition: opacity 0.15s linear;
+  }
+
+  .close-video:hover {
+    opacity: 0.8;
+  }
+
+  .close-icon {
+    position: relative;
+    display: block;
+    width: 32px;
+    height: 32px;
+  }
+
+  .close-icon::before,
+  .close-icon::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 32px;
+    height: 2px;
+    background-color: #fff;
+    border-radius: 2px;
+  }
+
+  .close-icon::before {
+    transform: rotate(45deg);
+  }
+
+  .close-icon::after {
+    transform: rotate(-45deg);
+  }
+</style>

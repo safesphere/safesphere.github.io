@@ -1,0 +1,466 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import VideoModal from '../components/VideoModal.astro';
+import Team from '../components/Team.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { useCases } from '../data/useCases';
+
+const currentYear = new Date().getFullYear();
+---
+
+<Layout title="SafeSphere">
+  <div class="container">
+    <Header />
+
+    <main>
+      <section class="section columns">
+        <div>
+          <h1 class="subheading top-title">
+            <span class="nowrap">Bringing the world closer</span>
+            <br />
+            <span class="accent">but not too close.</span>
+          </h1>
+
+          <p class="intro-lead">
+            SafeSphere’s mission is to help institutions and businesses create a
+            safe environment for employees and guests. Our proprietary
+            technology helps companies protect and empower people in their
+            workplace, by identifying proximity risks with zero data stored.
+          </p>
+
+          <p>
+            <strong>
+              Maintaining social distancing has never been easier than with
+              SafeSphere.
+            </strong>
+          </p>
+
+          <div class="cta-row">
+            <a href="#about" class="button">Learn more</a>
+          </div>
+        </div>
+
+        <div class="first-column">
+          <VideoModal />
+        </div>
+      </section>
+
+      <section id="about" class="section columns">
+        <div>
+          <header class="section-header">
+            <h2 class="h2">About</h2>
+            <p class="subheading">What is SafeSphere</p>
+          </header>
+          <p>
+            SafeSphere is a revolutionary technology that accurately determines
+            the distance between two or more smartphone users over time when
+            integrated with your mobile app.
+          </p>
+          <p>
+            <strong>
+              SafeSphere’s proprietary technology constantly analyzes proximity
+              data between smartphones.
+            </strong>
+          </p>
+        </div>
+        <img
+          src="/assets/illustration-about.svg"
+          alt="Illustration of smartphones measuring safe distance"
+          width="666"
+          height="385"
+          loading="lazy"
+          class="illustration first-column"
+        />
+      </section>
+
+      <section id="how-it-works" class="section columns">
+        <img
+          src="/assets/illustration-solution.svg"
+          alt="Illustration of acoustic proximity detection between mobile users"
+          width="589"
+          height="493"
+          loading="lazy"
+          class="illustration"
+        />
+        <div>
+          <header class="section-header">
+            <h2 class="h2">How it works</h2>
+            <p class="subheading">A Sound Solution</p>
+          </header>
+          <ul class="bullet">
+            <li>
+              Using precise acoustic signals, SafeSphere’s patent-pending
+              algorithms determine how close users are to each other, alerting
+              them to keep a safe distance.
+            </li>
+            <li>
+              The indicator is highly-customizable and works with any mobile app
+              technology to help provide a safe environment.
+            </li>
+            <li>
+              Thanks to its unique algorithm, SafeSphere minimizes exposure in
+              unsafe environments by monitoring short distances between people
+              over time.
+            </li>
+            <li>
+              No other technology can accurately measure proximity for short
+              distances like SafeSphere on mobile devices.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="use-cases" class="section columns">
+        <div>
+          <header class="section-header">
+            <h2 class="h2">Use Cases</h2>
+            <p class="subheading">Who Benefits?</p>
+          </header>
+          <p>
+            <strong>
+              SafeSphere was designed from the ground up to help keep everyone
+              safe: employees, customers, students, teachers, senior citizens,
+              families, and friends.
+            </strong>
+          </p>
+          <p>
+            By integrating SafeSphere’s technology, your mobile app will notify
+            you when crowded areas become unsafe. With minimal costs and
+            physical changes to your facilities, users can create safer movement
+            flows during daily activities.
+          </p>
+        </div>
+        <ul class="use-cases">
+          {useCases.map((uc) => (
+            <li>
+              <img
+                src={uc.icon}
+                alt=""
+                width={uc.width}
+                height={uc.height}
+                aria-hidden="true"
+                loading="lazy"
+              />
+              {uc.label}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="user-privacy" class="section columns">
+        <img
+          src="/assets/illustration-security.svg"
+          alt="Illustration of zero-data-stored user privacy shield"
+          width="436"
+          height="524"
+          loading="lazy"
+          class="illustration illustration-security"
+        />
+        <div class="align-center first-column">
+          <header class="section-header">
+            <h2 class="h2">User Privacy</h2>
+            <p class="subheading">No quid pro quo</p>
+          </header>
+          <p>
+            SafeSphere is here to help you create a secure environment in a
+            transparent, easy-to-implement, and scalable way.
+          </p>
+          <p>
+            <strong>
+              We tackle safety with a 360&deg; approach: No data stored and
+              complete user privacy. Our priority is employee and customer
+              well-being all around.
+            </strong>
+          </p>
+        </div>
+      </section>
+
+      <section id="founding-team" class="section">
+        <div class="columns team-intro">
+          <div>
+            <header>
+              <h2 class="h2">SafeSphere’s Founding team</h2>
+              <p class="subheading">Where STEM Solves Everyday Challenges</p>
+            </header>
+          </div>
+          <div>
+            <p>
+              <strong>
+                SafeSphere is the result of a major collaborative effort between
+                business leaders, medical professionals, engineers, and
+                scientists.
+              </strong>
+            </p>
+            <p>
+              We gathered some real brainpower to create a new, accurate, and
+              inexpensive way to create a safe space between mobile users. We
+              are a joint venture between Espresoh Tech, a US-based product
+              engineering company, and Alpine Consolidated, investing in
+              first-to-market businesses for more than 25 years.
+            </p>
+          </div>
+        </div>
+
+        <Team />
+
+        <div class="full-board">
+          See our full Board of Advisors at{' '}
+          <a
+            href="https://www.alpineconsolidated.com/#advisors"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <strong>Alpine</strong>
+          </a>{' '}
+          and{' '}
+          <a
+            href="https://www.e-spres-oh.com/people#advisors"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <strong>[e-spres-oh]</strong>
+          </a>
+        </div>
+      </section>
+
+      <div class="contact-wrapper">
+        <section id="contact-us" class="section columns">
+          <div>
+            <header class="section-header">
+              <h2 class="subheading">SafeSphere Your Business Now</h2>
+            </header>
+            <p>
+              <strong>
+                It’s time to rethink how the world works and get back to
+                business.
+              </strong>
+            </p>
+            <p>
+              Using SafeSphere, organizations will soon be able to identify
+              social clusters to better manage social distancing in their
+              organizations.
+            </p>
+          </div>
+
+          <ContactForm />
+        </section>
+
+        <footer class="page-footer">
+          <div>
+            Designed and developed by{' '}
+            <strong>
+              <a
+                href="https://e-spres-oh.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                [e-spres-oh]
+              </a>
+            </strong>
+          </div>
+          <div>&copy; SafeSphere {currentYear}</div>
+        </footer>
+      </div>
+    </main>
+  </div>
+</Layout>
+
+<style>
+  .section {
+    padding: 100px 30px 0;
+  }
+
+  @media (min-width: 1024px) {
+    .section {
+      padding-left: 50px;
+      padding-right: 50px;
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .section {
+      padding-top: 150px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 50px;
+  }
+
+  @media (min-width: 1024px) {
+    .columns {
+      gap: 3vw;
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .first-column {
+      order: -1;
+    }
+  }
+
+  .nowrap {
+    white-space: nowrap;
+  }
+
+  .top-title {
+    font-size: 24px;
+  }
+
+  @media (min-width: 768px) {
+    .top-title {
+      font-size: 48px;
+    }
+  }
+
+  .intro-lead {
+    margin-top: 1.8em;
+  }
+
+  .cta-row {
+    margin-top: 1.8em;
+  }
+
+  .section-header {
+    margin-bottom: 1.8em;
+  }
+
+  .illustration {
+    width: 100%;
+    height: auto;
+    align-self: center;
+  }
+
+  .illustration-security {
+    max-width: 400px;
+    justify-self: center;
+  }
+
+  .align-center {
+    align-self: center;
+  }
+
+  .use-cases {
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    justify-content: center;
+    gap: 2em;
+  }
+
+  .use-cases li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-items: center;
+    text-align: center;
+    font-weight: 700;
+    line-height: 1.4;
+    font-size: 14px;
+  }
+
+  .use-cases img {
+    margin: 0 0 1em 0;
+    height: auto;
+  }
+
+  @media (min-width: 1200px) {
+    .use-cases li {
+      font-size: 16px;
+      text-align: left;
+      flex-direction: row;
+    }
+
+    .use-cases img {
+      margin: 0 1em 0 0;
+    }
+  }
+
+  .team-intro {
+    margin-bottom: 4.5em;
+  }
+
+  .full-board {
+    text-align: center;
+    margin-top: 2em;
+  }
+
+  .full-board a {
+    color: var(--color-accent);
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .full-board a:hover {
+    color: var(--color-dark);
+  }
+
+  .contact-wrapper {
+    background-color: #fff;
+    background-image: url("/assets/contact_bg.svg");
+    background-repeat: no-repeat;
+    margin-top: 100px;
+    background-position: -20vw -15vw;
+    background-size: 100vw;
+  }
+
+  @media (min-width: 1024px) {
+    .contact-wrapper {
+      margin-top: 200px;
+      background-size: 60vw;
+      background-position: -150px -150px;
+    }
+  }
+
+  .page-footer {
+    color: var(--color-muted);
+    font-size: 12px;
+    padding: 100px 20px 50px;
+    text-align: center;
+  }
+
+  @media (min-width: 768px) {
+    .page-footer {
+      display: flex;
+      justify-content: space-between;
+      text-align: left;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .page-footer {
+      padding-left: 50px;
+      padding-right: 50px;
+    }
+  }
+
+  .page-footer strong {
+    display: block;
+    margin-bottom: 1em;
+  }
+
+  @media (min-width: 768px) {
+    .page-footer strong {
+      margin-bottom: 0;
+      display: inline;
+    }
+  }
+
+  .page-footer a:link,
+  .page-footer a:visited {
+    text-decoration: none;
+    color: var(--color-muted);
+  }
+
+  .page-footer a:hover {
+    color: var(--color-accent);
+  }
+</style>

@@ -1,0 +1,513 @@
+---
+import { management, advisors, type TeamMember } from '../data/team';
+
+const groups: { title: string; members: TeamMember[] }[] = [
+  { title: 'Management', members: management },
+  { title: 'Advisors', members: advisors },
+];
+---
+
+<div data-team-root>
+  {groups.map((group, groupIdx) => (
+    <>
+      {groupIdx > 0 && <div class="divider" aria-hidden="true"></div>}
+      <div class="team-group">
+        <h3 class="h2 team-title">{group.title}</h3>
+        <div class="team-stage" data-team-stage>
+          <ul class="team team-incomplete">
+            {group.members.map((member) => (
+              <li
+                id={member.slug}
+                data-member-item
+                data-active="false"
+                data-scrolled="false"
+              >
+                <button
+                  type="button"
+                  class="team-main"
+                  aria-expanded="false"
+                  data-member-trigger
+                >
+                  <img
+                    src={member.image}
+                    alt={`${member.name} photo`}
+                    width={member.width}
+                    height={member.height}
+                    loading="lazy"
+                    class="team-photo"
+                  />
+                  <span class="team-content">
+                    <strong class="team-name">{member.name}</strong>
+                    <span class="team-role">
+                      {member.roleLines.map((line) => (
+                        <span>{line}</span>
+                      ))}
+                    </span>
+                  </span>
+                  <span class="team-arrow" aria-hidden="true"></span>
+                </button>
+
+                <div class="mobile-description" data-member-bio>
+                  {member.paragraphs.map((p) => (
+                    <p>{p}</p>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          <div
+            class="desktop-popover"
+            role="region"
+            aria-live="polite"
+            data-team-popover
+            hidden
+          >
+            <header>
+              <h4 data-popover-name></h4>
+              <em data-popover-role></em>
+            </header>
+            <div data-popover-body></div>
+          </div>
+        </div>
+      </div>
+    </>
+  ))}
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-team-root]');
+  const items = Array.from(root?.querySelectorAll<HTMLElement>('[data-member-item]') ?? []);
+  const popovers = Array.from(root?.querySelectorAll<HTMLElement>('[data-team-popover]') ?? []);
+
+  let activeItem: HTMLElement | null = null;
+  const isDesktop = () => window.innerWidth >= 1024;
+
+  function hideAllPopovers() {
+    popovers.forEach((pop) => {
+      pop.hidden = true;
+    });
+  }
+
+  function clearActive() {
+    if (activeItem) {
+      activeItem.dataset.active = 'false';
+      activeItem.dataset.scrolled = 'false';
+      activeItem
+        .querySelector<HTMLButtonElement>('[data-member-trigger]')
+        ?.setAttribute('aria-expanded', 'false');
+      activeItem = null;
+    }
+    hideAllPopovers();
+  }
+
+  function positionDesktopPopover(item: HTMLElement) {
+    const stage = item.closest<HTMLElement>('[data-team-stage]');
+    const popover = stage?.querySelector<HTMLElement>('[data-team-popover]');
+    const img = item.querySelector<HTMLImageElement>('img');
+    const bioSource = item.querySelector<HTMLElement>('[data-member-bio]');
+    if (!stage || !popover || !img || !bioSource) return;
+
+    const nameEl = popover.querySelector<HTMLElement>('[data-popover-name]');
+    const roleEl = popover.querySelector<HTMLElement>('[data-popover-role]');
+    const bodyEl = popover.querySelector<HTMLElement>('[data-popover-body]');
+
+    if (nameEl) {
+      nameEl.textContent = item.querySelector<HTMLElement>('.team-name')?.textContent ?? '';
+    }
+    if (roleEl) {
+      const lines = Array.from(item.querySelectorAll<HTMLElement>('.team-role span'))
+        .map((s) => s.textContent?.trim())
+        .filter(Boolean);
+      roleEl.textContent = lines.join(' · ');
+    }
+    if (bodyEl) {
+      bodyEl.replaceChildren(
+        ...Array.from(bioSource.children).map((node) => node.cloneNode(true))
+      );
+    }
+
+    hideAllPopovers();
+    popover.hidden = false;
+
+    const screenH = window.innerHeight || document.documentElement.clientHeight;
+    const rectImg = img.getBoundingClientRect();
+    const rectStage = stage.getBoundingClientRect();
+    const offsetToStage = rectImg.top - rectStage.top;
+    const popH = popover.offsetHeight;
+
+    const passedCenter = rectImg.top + rectImg.height / 2 < screenH / 2;
+    const wouldClipTop =
+      rectImg.top - popH - 15 < 84 && screenH - rectImg.bottom > rectImg.top - 84;
+    const openBelow = passedCenter || wouldClipTop;
+
+    if (openBelow) {
+      item.dataset.scrolled = 'true';
+      popover.style.top = `${Math.round(offsetToStage + rectImg.height + 15)}px`;
+    } else {
+      item.dataset.scrolled = 'false';
+      popover.style.top = `${Math.round(offsetToStage - popH - 15)}px`;
+    }
+  }
+
+  function activateItem(item: HTMLElement) {
+    if (activeItem && activeItem !== item) {
+      activeItem.dataset.active = 'false';
+      activeItem.dataset.scrolled = 'false';
+      activeItem
+        .querySelector<HTMLButtonElement>('[data-member-trigger]')
+        ?.setAttribute('aria-expanded', 'false');
+    }
+
+    activeItem = item;
+    item.dataset.active = 'true';
+    item
+      .querySelector<HTMLButtonElement>('[data-member-trigger]')
+      ?.setAttribute('aria-expanded', 'true');
+
+    if (isDesktop()) {
+      positionDesktopPopover(item);
+    } else {
+      hideAllPopovers();
+    }
+  }
+
+  items.forEach((item) => {
+    const trigger = item.querySelector<HTMLButtonElement>('[data-member-trigger]');
+    trigger?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (activeItem === item && item.dataset.active === 'true') {
+        clearActive();
+      } else {
+        activateItem(item);
+      }
+    });
+  });
+
+  popovers.forEach((pop) => {
+    pop.addEventListener('click', (e) => e.stopPropagation());
+  });
+
+  document.addEventListener('click', () => {
+    if (activeItem && isDesktop()) {
+      clearActive();
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && activeItem) {
+      const prevBtn = activeItem.querySelector<HTMLButtonElement>('[data-member-trigger]');
+      clearActive();
+      prevBtn?.focus();
+    }
+  });
+
+  let scrollTicking = false;
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!activeItem || !isDesktop() || scrollTicking) return;
+      scrollTicking = true;
+      window.requestAnimationFrame(() => {
+        if (activeItem && isDesktop()) {
+          positionDesktopPopover(activeItem);
+        }
+        scrollTicking = false;
+      });
+    },
+    { passive: true }
+  );
+
+  window.addEventListener('resize', () => {
+    if (!activeItem) return;
+    if (isDesktop()) {
+      positionDesktopPopover(activeItem);
+    } else {
+      hideAllPopovers();
+    }
+  });
+</script>
+
+<style>
+  .team-title {
+    font-size: 24px;
+    opacity: 0.6;
+  }
+
+  .divider {
+    background-image: linear-gradient(
+      90deg,
+      var(--color-accent) 50%,
+      transparent 50%
+    );
+    background-size: 7px 7px;
+    height: 1px;
+    margin: 2em 0;
+  }
+
+  .team-stage {
+    position: relative;
+  }
+
+  .team {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .team li {
+    margin: 1.5em 0;
+  }
+
+  @media (min-width: 1024px) {
+    .team {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .team.team-incomplete {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .team.team-incomplete li:nth-child(5) {
+      grid-column-start: 2;
+    }
+  }
+
+  .team-main {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    text-align: left;
+    cursor: pointer;
+    line-height: 1.4;
+    display: flex;
+    align-items: center;
+    position: relative;
+  }
+
+  @media (min-width: 1024px) {
+    .team-main {
+      display: block;
+      text-align: center;
+    }
+
+    .team-main::after {
+      transition: opacity 0.25s ease;
+      content: "";
+      opacity: 0;
+      pointer-events: none;
+      width: 0;
+      height: 0;
+      z-index: 101;
+      position: absolute;
+    }
+
+    .team li[data-active="true"] .team-main::after {
+      opacity: 1;
+      top: -15px;
+      left: 50%;
+      border-top: 10px solid var(--color-dark);
+      border-left: 10px solid transparent;
+      border-right: 10px solid transparent;
+      transform: translateX(-10px);
+    }
+
+    .team li[data-active="true"][data-scrolled="true"] .team-main::after {
+      top: 125px;
+      border-bottom: 10px solid var(--color-dark);
+      border-top: none;
+    }
+  }
+
+  .team-photo {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 50%;
+    margin: 0 1em 0 0;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 1023px) {
+    .team li[data-active="true"] .team-photo {
+      box-shadow: 0 0 0 3px var(--color-accent);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .team-photo {
+      margin: 0 0 1em 0;
+      width: 120px;
+      height: 120px;
+      transition: box-shadow 0.2s ease;
+    }
+
+    .team li:hover .team-photo,
+    .team li[data-active="true"] .team-photo {
+      box-shadow: 0 0 0 3px var(--color-accent);
+    }
+  }
+
+  .team-content {
+    flex: 1;
+    display: block;
+  }
+
+  .team-name {
+    text-transform: uppercase;
+    display: block;
+    font-size: 14px;
+  }
+
+  .team-role {
+    font-size: 12px;
+    color: var(--color-muted);
+    display: inline-block;
+    margin-top: 0.5em;
+  }
+
+  @media (max-width: 1023px) {
+    .team-role span + span::before {
+      content: " ";
+    }
+
+    .team-role span + span + span {
+      display: block;
+    }
+
+    .team-role span + span + span::before {
+      content: "";
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .team-role span {
+      display: block;
+      height: 1.4em;
+      white-space: nowrap;
+    }
+  }
+
+  .team-arrow {
+    display: block;
+    width: 31px;
+    height: 31px;
+    flex-shrink: 0;
+    position: relative;
+    background-color: var(--color-accent);
+    border-radius: 50%;
+    margin-left: 1.5em;
+  }
+
+  @media (min-width: 1024px) {
+    .team-arrow {
+      display: none;
+    }
+  }
+
+  .team-arrow::before,
+  .team-arrow::after {
+    content: "";
+    display: block;
+    width: 10px;
+    height: 3px;
+    background-color: #fff;
+    position: absolute;
+    top: 15px;
+    transition: all 0.3s ease;
+    border-radius: 1px;
+  }
+
+  .team-arrow::before {
+    left: 8px;
+    transform: rotate(45deg);
+  }
+
+  .team-arrow::after {
+    right: 8px;
+    transform: rotate(-45deg);
+  }
+
+  .team li[data-active="true"] .team-arrow::before {
+    top: 13px;
+    transform: rotate(-45deg);
+  }
+
+  .team li[data-active="true"] .team-arrow::after {
+    top: 13px;
+    transform: rotate(45deg);
+  }
+
+  .mobile-description {
+    display: none;
+    font-size: 14px;
+    padding: 1em 0;
+  }
+
+  .mobile-description p {
+    margin: 0 0 1em;
+  }
+
+  .mobile-description p:last-child {
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 1023px) {
+    .team li[data-active="true"] .mobile-description {
+      display: block;
+    }
+  }
+
+  .desktop-popover {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .desktop-popover {
+      display: block;
+      position: absolute;
+      z-index: 100;
+      left: 0;
+      right: 0;
+      background-color: var(--color-dark);
+      color: #fff;
+      padding: 2em 3em;
+      font-size: 14px;
+      border-radius: 15px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .desktop-popover[hidden] {
+      display: none;
+    }
+
+    .desktop-popover header {
+      margin-bottom: 1em;
+    }
+
+    .desktop-popover h4 {
+      font-size: 24px;
+      color: var(--color-accent);
+      margin: 0;
+    }
+
+    .desktop-popover em {
+      font-style: normal;
+      font-size: 12px;
+      opacity: 0.7;
+    }
+
+    .desktop-popover :global(p) {
+      margin: 0 0 1em;
+    }
+
+    .desktop-popover :global(p:last-child) {
+      margin-bottom: 0;
+    }
+  }
+</style>

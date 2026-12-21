@@ -1,23 +1,19 @@
 {
-  "name": "safesphere-website",
-  "version": "0.1.0",
+  "name": "safesphere.github.io",
+  "type": "module",
+  "version": "2.0.0",
   "private": true,
+  "engines": {
+    "node": ">=22.23.4"
+  },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start -p $PORT",
-    "export": "next build && next export"
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
   },
   "dependencies": {
     "@emailjs/browser": "^5.0.3",
-    "next": "^16.5.3",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "sass": "^2.1.0"
-  },
-  "devDependencies": {
-    "@types/node": "^26.6.12",
-    "@types/react": "^19.3.4",
-    "typescript": "^7.0.2"
+    "astro": "^7.5.2"
   }
 }

@@ -1,0 +1,227 @@
+---
+---
+
+<form class="contact-form" data-contact-form novalidate>
+  <div class="field-group">
+    <label class="sr-only" for="contact-name">Name</label>
+    <input
+      id="contact-name"
+      type="text"
+      name="name"
+      placeholder="Name"
+      autocomplete="name"
+      aria-describedby="error-name"
+      required
+    />
+    <span id="error-name" class="error" data-error="name"></span>
+  </div>
+
+  <div class="field-group">
+    <label class="sr-only" for="contact-email">E-mail address</label>
+    <input
+      id="contact-email"
+      type="email"
+      name="email"
+      placeholder="E-mail address"
+      autocomplete="email"
+      aria-describedby="error-email"
+      required
+    />
+    <span id="error-email" class="error" data-error="email"></span>
+  </div>
+
+  <div class="field-group">
+    <label class="sr-only" for="contact-phone">Phone number</label>
+    <input
+      id="contact-phone"
+      type="tel"
+      name="phone"
+      placeholder="Phone no."
+      autocomplete="tel"
+    />
+  </div>
+
+  <div class="field-group">
+    <label class="sr-only" for="contact-message">How can we help?</label>
+    <input
+      id="contact-message"
+      type="text"
+      name="message"
+      placeholder="How can we help?"
+      aria-describedby="error-message"
+      required
+    />
+    <span id="error-message" class="error" data-error="message"></span>
+  </div>
+
+  <div class="submit-row">
+    <button type="submit" class="button" data-submit-btn>Contact Us</button>
+    <p class="submit-error" data-submit-error role="alert" hidden></p>
+    <strong class="success" data-submit-success role="status" aria-live="polite" hidden>
+      <span class="accent">Your message was sent.</span><br />
+      Thank you for getting in touch.
+    </strong>
+  </div>
+</form>
+
+<script>
+  import emailjs from '@emailjs/browser';
+
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  document.querySelectorAll<HTMLFormElement>('[data-contact-form]').forEach((form) => {
+    const submitBtn = form.querySelector<HTMLButtonElement>('[data-submit-btn]');
+    const submitError = form.querySelector<HTMLElement>('[data-submit-error]');
+    const submitSuccess = form.querySelector<HTMLElement>('[data-submit-success]');
+
+    const setFieldError = (field: string, msg: string) => {
+      const el = form.querySelector<HTMLElement>(`[data-error="${field}"]`);
+      const input = form.querySelector<HTMLInputElement>(`input[name="${field}"]`);
+      if (el) el.textContent = msg;
+      if (input) {
+        if (msg) {
+          input.setAttribute('aria-invalid', 'true');
+        } else {
+          input.removeAttribute('aria-invalid');
+        }
+      }
+    };
+
+    form.querySelectorAll<HTMLInputElement>('input').forEach((input) => {
+      input.addEventListener('input', () => {
+        setFieldError(input.name, '');
+        if (submitError) submitError.hidden = true;
+      });
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!submitBtn || !submitError || !submitSuccess) return;
+
+      const data = new FormData(form);
+      const name = String(data.get('name') ?? '').trim();
+      const email = String(data.get('email') ?? '').trim();
+      const phone = String(data.get('phone') ?? '').trim();
+      const message = String(data.get('message') ?? '').trim();
+
+      setFieldError('name', '');
+      setFieldError('email', '');
+      setFieldError('message', '');
+      submitError.hidden = true;
+
+      let valid = true;
+      if (!name) {
+        setFieldError('name', 'Your name is required');
+        valid = false;
+      }
+      if (!email || !EMAIL_RE.test(email)) {
+        setFieldError('email', 'E-mail address is invalid');
+        valid = false;
+      }
+      if (!message) {
+        setFieldError('message', 'Please fill in your message');
+        valid = false;
+      }
+      if (!valid) return;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending...';
+
+      try {
+        await emailjs.send(
+          'service_aux9q8h',
+          'contactform',
+          { name, email, phone, message },
+          { publicKey: '7JhZZoK59ZPor12pY' }
+        );
+        form.reset();
+        submitBtn.hidden = true;
+        submitSuccess.hidden = false;
+      } catch (err) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Contact Us';
+        const errText =
+          err && typeof err === 'object' && 'text' in err && typeof err.text === 'string'
+            ? err.text
+            : 'Unable to send your message right now. Please try again later.';
+        submitError.textContent = errText;
+        submitError.hidden = false;
+      }
+    });
+  });
+</script>
+
+<style>
+  .contact-form {
+    position: relative;
+    background-color: #fff;
+    padding-top: 50px;
+  }
+
+  @media (min-width: 1024px) {
+    .contact-form {
+      padding-left: 50px;
+      padding-right: 50px;
+    }
+  }
+
+  .field-group {
+    min-height: 4.1em;
+  }
+
+  .contact-form input {
+    border: 0;
+    border-bottom: 1px solid #bcbcbc;
+    padding: 0.5em 0.25em;
+    display: block;
+    width: 100%;
+    background: transparent;
+  }
+
+  .contact-form input[aria-invalid="true"] {
+    border-bottom-color: firebrick;
+  }
+
+  .contact-form input::placeholder {
+    color: #8a8a8a;
+  }
+
+  .contact-form button {
+    text-transform: uppercase;
+    width: 100%;
+  }
+
+  @media (min-width: 1024px) {
+    .contact-form button {
+      width: auto;
+    }
+  }
+
+  .error {
+    display: block;
+    min-height: 1.2em;
+    color: firebrick;
+    padding: 0.15em 0.25em 0;
+    font-size: 14px;
+  }
+
+  .submit-row {
+    margin-top: 0.75em;
+  }
+
+  .submit-error {
+    color: firebrick;
+    font-size: 14px;
+    margin: 0.75em 0 0;
+  }
+
+  .success {
+    display: block;
+  }
+
+  .success[hidden],
+  .submit-error[hidden],
+  .contact-form button[hidden] {
+    display: none;
+  }
+</style>

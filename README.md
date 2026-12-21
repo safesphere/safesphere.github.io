@@ -1,36 +1,20 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# SafeSphere Website
 
-## Development
+Static website for **SafeSphere**, built with [Astro v7](https://astro.build/).
 
-First, run the development server:
+## Prerequisites
+
+- **Node.js `>= 22.23.4`** (Node 24 LTS or Node 26 LTS recommended)
+
+## Local Development
 
 ```bash
-npm run dev
-# or
-yarn dev
+npm install       # Install dependencies & create package-lock.json
+npm run dev       # Start dev server at http://localhost:4321
+npm run build     # Build static site into ./dist
+npm run preview   # Preview production build locally
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Deployment
 
-## Build / Release
-
-* To create a **production build (static + dynamic)**, run:
-
-  ```bash
-  npm run build
-  # or
-  yarn build
-  ```
-  
-  The output will be placed in the **`/.next`** folder.  
-  Run **`npm run start`** or **`yarn start`** to start the production server.
-
-* To export a **fully static** html, run:
-
-  ```bash
-  npm run export
-  # or
-  yarn export
-  ```
-  
-  The output will be placed in the **`/out`** folder.
+Pushes to `main` automatically build and deploy to GitHub Pages via `.github/workflows/deploy.yml` (ensure **Settings -> Pages -> Source** is set to **GitHub Actions**).

@@ -1,0 +1,340 @@
+---
+const navItems = [
+  { href: '#about', label: 'About' },
+  { href: '#how-it-works', label: 'How it works' },
+  { href: '#use-cases', label: 'Use cases' },
+  { href: '#user-privacy', label: 'User privacy' },
+  { href: '#founding-team', label: 'Founding team' },
+  { href: '#contact-us', label: 'Contact us' },
+];
+---
+
+<header class="header" data-header data-menu-show="false" data-menu-scrolled="false">
+  <a href="/" class="logo" aria-label="SafeSphere home">
+    <img src="/assets/safesphere-logo.svg" alt="SafeSphere logo" width="232" height="64" />
+  </a>
+
+  <div class="toggle">
+    <button
+      type="button"
+      class="hamburger"
+      aria-label="Toggle menu"
+      aria-expanded="false"
+      aria-controls="primary-navigation"
+      data-menu-toggle
+      data-active="false"
+    >
+      <span class="hamburger-box">
+        <span class="hamburger-inner"></span>
+      </span>
+    </button>
+  </div>
+
+  <nav id="primary-navigation" class="nav" aria-label="Primary">
+    <ul class="menu">
+      {navItems.map((item) => (
+        <li>
+          <a href={item.href} data-nav-link>{item.label}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const toggleBtn = header?.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const navLinks = Array.from(header?.querySelectorAll<HTMLAnchorElement>('[data-nav-link]') ?? []);
+
+  function setMenuOpen(open: boolean) {
+    if (!header || !toggleBtn) return;
+    const state = open ? 'true' : 'false';
+    header.dataset.menuShow = state;
+    toggleBtn.dataset.active = state;
+    toggleBtn.setAttribute('aria-expanded', state);
+  }
+
+  toggleBtn?.addEventListener('click', () => {
+    const isOpen = header?.dataset.menuShow === 'true';
+    setMenuOpen(!isOpen);
+  });
+
+  navLinks.forEach((link) => {
+    link.addEventListener('click', () => setMenuOpen(false));
+  });
+
+  document.addEventListener('click', (e) => {
+    if (header?.dataset.menuShow === 'true' && !header.contains(e.target as Node)) {
+      setMenuOpen(false);
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && header?.dataset.menuShow === 'true') {
+      setMenuOpen(false);
+      toggleBtn?.focus();
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (window.innerWidth >= 1024 && header?.dataset.menuShow === 'true') {
+      setMenuOpen(false);
+    }
+  });
+
+  let ticking = false;
+  function syncScrollState() {
+    if (!header) return;
+    const fromTop = window.scrollY;
+    header.dataset.menuScrolled = fromTop > 70 ? 'true' : 'false';
+
+    const atBottom =
+      window.innerHeight + fromTop >= document.documentElement.scrollHeight - 24;
+
+    if (atBottom && navLinks.length > 0) {
+      navLinks.forEach((link, idx) => {
+        if (idx === navLinks.length - 1) {
+          link.setAttribute('aria-current', 'location');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      });
+      ticking = false;
+      return;
+    }
+
+    const OFFSET = 300;
+    navLinks.forEach((link) => {
+      if (!link.hash) return;
+      const section = document.querySelector<HTMLElement>(link.hash);
+      if (
+        section &&
+        section.offsetTop - OFFSET <= fromTop &&
+        section.offsetTop + section.offsetHeight - OFFSET > fromTop
+      ) {
+        link.setAttribute('aria-current', 'location');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+    ticking = false;
+  }
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!ticking) {
+        window.requestAnimationFrame(syncScrollState);
+        ticking = true;
+      }
+    },
+    { passive: true }
+  );
+
+  syncScrollState();
+</script>
+
+<style>
+  .header {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    background-image: linear-gradient(
+      var(--color-bg) 0%,
+      var(--color-bg) 85%,
+      rgba(243, 243, 243, 0) 100%
+    );
+    padding: 20px;
+    z-index: 200;
+    transition: padding 0.3s ease;
+    display: grid;
+    grid-template:
+      "logo toggle"
+      "nav nav";
+  }
+
+  @media (max-width: 1023px) {
+    .header[data-menu-show="true"] {
+      background: #fff;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .header {
+      padding: 50px;
+      grid-template: "logo toggle nav";
+    }
+
+    .header[data-menu-scrolled="true"] {
+      padding: 20px;
+    }
+  }
+
+  .logo {
+    grid-area: logo;
+  }
+
+  .logo img {
+    width: 120px;
+    height: auto;
+    display: block;
+    transition: width 0.3s ease;
+  }
+
+  @media (min-width: 1024px) {
+    .logo img {
+      width: 232px;
+    }
+
+    .header[data-menu-scrolled="true"] .logo img {
+      width: 160px;
+    }
+  }
+
+  .toggle {
+    grid-area: toggle;
+    align-self: center;
+    justify-self: flex-end;
+    line-height: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .toggle {
+      display: none;
+    }
+  }
+
+  .nav {
+    grid-area: nav;
+    display: none;
+    align-self: center;
+  }
+
+  .header[data-menu-show="true"] .nav {
+    display: block;
+  }
+
+  @media (min-width: 1024px) {
+    .nav {
+      justify-self: flex-end;
+      display: block;
+    }
+  }
+
+  .menu {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    list-style-type: none;
+    margin: 0;
+    padding: 1em 0 0;
+    text-align: center;
+    font-size: 14px;
+  }
+
+  @media (min-width: 1024px) {
+    .menu {
+      padding-top: 0;
+      flex-direction: row;
+    }
+  }
+
+  .menu a:link,
+  .menu a:visited {
+    padding: 0.5em 1em;
+    display: block;
+    text-decoration: none;
+    color: var(--color-text);
+  }
+
+  .menu a[aria-current] {
+    font-weight: 700;
+  }
+
+  .menu a:hover {
+    color: var(--color-accent);
+  }
+
+  .hamburger {
+    --color: #7a85f5;
+    display: inline-block;
+    cursor: pointer;
+    transition: opacity 0.15s linear;
+    font: inherit;
+    color: inherit;
+    background-color: transparent;
+    border: 0;
+    padding: 4px;
+    margin: 0;
+  }
+
+  .hamburger:hover {
+    opacity: 0.8;
+  }
+
+  .hamburger-box {
+    width: 32px;
+    height: 32px;
+    display: inline-block;
+    position: relative;
+  }
+
+  .hamburger-inner {
+    display: block;
+    top: 50%;
+    margin-top: -1px;
+  }
+
+  .hamburger-inner,
+  .hamburger-inner::before,
+  .hamburger-inner::after {
+    width: 32px;
+    height: 2px;
+    background-color: var(--color);
+    border-radius: 2px;
+    position: absolute;
+    left: 0;
+  }
+
+  .hamburger-inner {
+    transition: transform 0.075s cubic-bezier(0.55, 0.055, 0.675, 0.19);
+  }
+
+  .hamburger-inner::before,
+  .hamburger-inner::after {
+    content: "";
+    display: block;
+  }
+
+  .hamburger-inner::before {
+    top: -8px;
+    transition: top 0.075s 0.12s ease, opacity 0.075s ease;
+  }
+
+  .hamburger-inner::after {
+    bottom: -8px;
+    transition: bottom 0.075s 0.12s ease,
+      transform 0.075s cubic-bezier(0.55, 0.055, 0.675, 0.19);
+  }
+
+  .hamburger[data-active="true"] .hamburger-inner {
+    transform: rotate(45deg);
+    transition-delay: 0.12s;
+    transition-timing-function: cubic-bezier(0.215, 0.61, 0.355, 1);
+  }
+
+  .hamburger[data-active="true"] .hamburger-inner::before {
+    top: 0;
+    opacity: 0;
+    transition: top 0.075s ease, opacity 0.075s 0.12s ease;
+  }
+
+  .hamburger[data-active="true"] .hamburger-inner::after {
+    bottom: 0;
+    transform: rotate(-90deg);
+    transition: bottom 0.075s ease,
+      transform 0.075s 0.12s cubic-bezier(0.215, 0.61, 0.355, 1);
+  }
+</style>
